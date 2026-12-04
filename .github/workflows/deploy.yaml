@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'app/**'
+      - 'docker/Dockerfile'
 
   workflow_dispatch:
 
