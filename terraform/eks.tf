@@ -21,9 +21,6 @@ resource "aws_iam_role_policy_attachment" "cluster_AmazonEKSClusterPolicy" {
   role       = aws_iam_role.cluster.name
 }
 
-
-
-
 resource "aws_eks_cluster" "main" {
   name     = "main"
   role_arn = aws_iam_role.cluster.arn
@@ -49,8 +46,6 @@ resource "aws_eks_cluster" "main" {
   ]
 }
 
-
-
 resource "aws_iam_role" "node" {
   name = "eks-node-role"
 
@@ -69,8 +64,6 @@ resource "aws_iam_role" "node" {
   })
 }
 
-
-
 resource "aws_iam_role_policy_attachment" "node_AmazonEKSWorkerNodePolicy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
   role       = aws_iam_role.node.name
@@ -81,8 +74,10 @@ resource "aws_iam_role_policy_attachment" "node_AmazonEC2ContainerRegistryPullOn
   role       = aws_iam_role.node.name
 }
 
-
-
+resource "aws_iam_role_policy_attachment" "node_AmazonEKS_CNI_Policy" {
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
+  role       = aws_iam_role.node.name
+}
 
 resource "aws_eks_node_group" "node" {
   cluster_name    = aws_eks_cluster.main.name
@@ -110,12 +105,10 @@ resource "aws_eks_node_group" "node" {
 
   depends_on = [
     aws_iam_role_policy_attachment.node_AmazonEKSWorkerNodePolicy,
-    aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryPullOnly
+    aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryPullOnly,
+    aws_iam_role_policy_attachment.node_AmazonEKS_CNI_Policy
   ]
 }
-
-
-
 
 resource "aws_eks_addon" "pod_identity_agent" {
   cluster_name = aws_eks_cluster.main.name
@@ -125,9 +118,6 @@ resource "aws_eks_addon" "pod_identity_agent" {
     aws_eks_node_group.node
   ]
 }
-
-
-
 
 resource "aws_eks_addon" "vpc_cni" {
   cluster_name = aws_eks_cluster.main.name
